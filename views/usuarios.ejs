@@ -1,0 +1,74 @@
+﻿<%- include('partials/header') %>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <div class="lg:col-span-1 bg-white rounded-xl border border-slate-200 p-4">
+    <h2 class="font-semibold text-lg mb-3"><%= editing ? 'Editar usuario' : 'Novo usuario' %></h2>
+    <form method="post" action="/usuarios" class="space-y-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="<%= editing ? 'update' : 'create' %>">
+      <% if (editing) { %><input type="hidden" name="id" value="<%= editing.id %>"><% } %>
+
+      <div>
+        <label class="block text-sm mb-1">Nome</label>
+        <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="text" name="nome" required value="<%= editing ? editing.nome : '' %>">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Email</label>
+        <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="email" name="email" required value="<%= editing ? editing.email : '' %>">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Tipo</label>
+        <select class="w-full border border-slate-300 rounded-lg px-3 py-2" name="tipo" required>
+          <% for (const role of allowedRoles) { %>
+            <option value="<%= role %>" <%= ((editing ? editing.tipo : 'membro') === role) ? 'selected' : '' %>><%= roleLabel(role) %></option>
+          <% } %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Senha <%= editing ? '(deixe em branco para manter)' : '' %></label>
+        <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="password" name="senha" <%= editing ? '' : 'required' %>>
+      </div>
+      <button class="w-full rounded-lg bg-slate-900 text-white py-2.5 font-semibold hover:bg-slate-700" type="submit">
+        <%= editing ? 'Salvar alteracoes' : 'Criar usuario' %>
+      </button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 overflow-x-auto">
+    <h2 class="font-semibold text-lg mb-3">Usuarios cadastrados</h2>
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200">
+          <th class="py-2 pr-2">Nome</th>
+          <th class="py-2 pr-2">Email</th>
+          <th class="py-2 pr-2">Tipo</th>
+          <th class="py-2 pr-2">Criado em</th>
+          <th class="py-2">Acoes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const u of usuarios) { %>
+          <tr class="border-b border-slate-100">
+            <td class="py-2 pr-2"><%= u.nome %></td>
+            <td class="py-2 pr-2"><%= u.email %></td>
+            <td class="py-2 pr-2"><%= roleLabel(u.tipo) %></td>
+            <td class="py-2 pr-2"><%= formatDateBR(u.created_at) %></td>
+            <td class="py-2 flex flex-wrap gap-2">
+              <a class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300" href="/usuarios?edit=<%= u.id %>">Editar</a>
+              <% if (canDeleteUsers) { %>
+                <form method="post" action="/usuarios" onsubmit="return confirm('Confirma apagar este usuario?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="<%= u.id %>">
+                  <button class="px-2 py-1 rounded bg-red-200 text-red-700 hover:bg-red-300" type="submit">Apagar</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

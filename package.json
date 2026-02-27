@@ -1,0 +1,18 @@
+{
+  "name": "sistema-igreja-node",
+  "version": "1.0.0",
+  "description": "Sistema simples para igreja em Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "csurf": "^1.11.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.14.5"
+  }
+}

@@ -1,0 +1,87 @@
+﻿<%- include('partials/header') %>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <% if (canManage) { %>
+    <div class="lg:col-span-1 bg-white rounded-xl border border-slate-200 p-4">
+      <h2 class="font-semibold text-lg mb-3"><%= editing ? 'Editar visita' : 'Nova visita' %></h2>
+      <form method="post" action="/visitas" class="space-y-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="action" value="<%= editing ? 'update' : 'create' %>">
+        <% if (editing) { %><input type="hidden" name="id" value="<%= editing.id %>"><% } %>
+
+        <div>
+          <label class="block text-sm mb-1">Pessoa (opcional)</label>
+          <select class="w-full border border-slate-300 rounded-lg px-3 py-2" name="pessoa_id">
+            <option value="">Selecione...</option>
+            <% for (const p of pessoas) { %>
+              <option value="<%= p.id %>" <%= (editing && Number(editing.pessoa_id) === Number(p.id)) ? 'selected' : '' %>><%= p.nome %></option>
+            <% } %>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Familia (opcional)</label>
+          <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="text" name="familia_nome" value="<%= editing ? (editing.familia_nome || '') : '' %>">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Data da visita</label>
+          <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="date" name="data_visita" required value="<%= editing ? editing.data_visita : '' %>">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Status</label>
+          <select class="w-full border border-slate-300 rounded-lg px-3 py-2" name="status" required>
+            <option value="pendente" <%= ((editing ? editing.status : 'pendente') === 'pendente') ? 'selected' : '' %>>Pendente</option>
+            <option value="concluida" <%= ((editing ? editing.status : 'pendente') === 'concluida') ? 'selected' : '' %>>Concluida</option>
+            <option value="cancelada" <%= ((editing ? editing.status : 'pendente') === 'cancelada') ? 'selected' : '' %>>Cancelada</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Observacoes</label>
+          <textarea class="w-full border border-slate-300 rounded-lg px-3 py-2" name="observacoes" rows="3"><%= editing ? (editing.observacoes || '') : '' %></textarea>
+        </div>
+        <button class="w-full rounded-lg bg-slate-900 text-white py-2.5 font-semibold hover:bg-slate-700" type="submit">
+          <%= editing ? 'Salvar alteracoes' : 'Agendar visita' %>
+        </button>
+      </form>
+    </div>
+  <% } %>
+
+  <div class="<%= canManage ? 'lg:col-span-2' : 'lg:col-span-3' %> bg-white rounded-xl border border-slate-200 p-4 overflow-x-auto">
+    <h2 class="font-semibold text-lg mb-3">Agenda de visitas</h2>
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200">
+          <th class="py-2 pr-2">Data</th>
+          <th class="py-2 pr-2">Pessoa</th>
+          <th class="py-2 pr-2">Familia</th>
+          <th class="py-2 pr-2">Status</th>
+          <th class="py-2 pr-2">Criado por</th>
+          <% if (canManage) { %><th class="py-2">Acoes</th><% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const v of visitas) { %>
+          <tr class="border-b border-slate-100">
+            <td class="py-2 pr-2"><%= formatDateBR(v.data_visita) %></td>
+            <td class="py-2 pr-2"><%= v.pessoa_nome || '-' %></td>
+            <td class="py-2 pr-2"><%= v.familia_nome || '-' %></td>
+            <td class="py-2 pr-2"><%= v.status.charAt(0).toUpperCase() + v.status.slice(1) %></td>
+            <td class="py-2 pr-2"><%= v.criado_por_nome || '-' %></td>
+            <% if (canManage) { %>
+              <td class="py-2 flex flex-wrap gap-2">
+                <a class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300" href="/visitas?edit=<%= v.id %>">Editar</a>
+                <form method="post" action="/visitas" onsubmit="return confirm('Confirma apagar esta visita?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="id" value="<%= v.id %>">
+                  <button class="px-2 py-1 rounded bg-red-200 text-red-700 hover:bg-red-300" type="submit">Apagar</button>
+                </form>
+              </td>
+            <% } %>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

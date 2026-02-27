@@ -1,0 +1,23 @@
+﻿<%- include('partials/header') %>
+
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Pessoas cadastradas</p>
+    <p class="text-3xl font-bold"><%= totalPessoas %></p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Visitas registradas</p>
+    <p class="text-3xl font-bold"><%= totalVisitas %></p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Visitas pendentes</p>
+    <p class="text-3xl font-bold"><%= visitasPendentes %></p>
+  </div>
+</section>
+
+<section class="bg-white rounded-xl border border-slate-200 p-4">
+  <h2 class="text-lg font-semibold mb-2">Resumo</h2>
+  <p class="text-sm text-slate-600">Use o menu superior para gerenciar pessoas, agenda pastoral e usuarios.</p>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,70 @@
+﻿<%- include('partials/header') %>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <div class="lg:col-span-1 bg-white rounded-xl border border-slate-200 p-4">
+    <h2 class="font-semibold text-lg mb-3"><%= editing ? 'Editar pessoa' : 'Nova pessoa' %></h2>
+    <form method="post" action="/pessoas" class="space-y-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="<%= editing ? 'update' : 'create' %>">
+      <% if (editing) { %><input type="hidden" name="id" value="<%= editing.id %>"><% } %>
+
+      <div>
+        <label class="block text-sm mb-1">Nome</label>
+        <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="text" name="nome" required value="<%= editing ? editing.nome : '' %>">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Telefone</label>
+        <input class="w-full border border-slate-300 rounded-lg px-3 py-2" type="text" name="telefone" required value="<%= editing ? editing.telefone : '' %>">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Classificacao</label>
+        <select class="w-full border border-slate-300 rounded-lg px-3 py-2" name="tipo" required>
+          <option value="membro" <%= ((editing ? editing.tipo : 'membro') === 'membro') ? 'selected' : '' %>>Membro</option>
+          <option value="visitante" <%= ((editing ? editing.tipo : 'membro') === 'visitante') ? 'selected' : '' %>>Visitante</option>
+          <option value="crianca" <%= ((editing ? editing.tipo : 'membro') === 'crianca') ? 'selected' : '' %>>Crianca</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Observacoes</label>
+        <textarea class="w-full border border-slate-300 rounded-lg px-3 py-2" name="observacoes" rows="3"><%= editing ? editing.observacoes : '' %></textarea>
+      </div>
+      <button class="w-full rounded-lg bg-slate-900 text-white py-2.5 font-semibold hover:bg-slate-700" type="submit">
+        <%= editing ? 'Salvar alteracoes' : 'Cadastrar pessoa' %>
+      </button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 overflow-x-auto">
+    <h2 class="font-semibold text-lg mb-3">Pessoas cadastradas</h2>
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200">
+          <th class="py-2 pr-2">Nome</th>
+          <th class="py-2 pr-2">Telefone</th>
+          <th class="py-2 pr-2">Tipo</th>
+          <th class="py-2">Acoes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const p of pessoas) { %>
+          <tr class="border-b border-slate-100">
+            <td class="py-2 pr-2"><%= p.nome %></td>
+            <td class="py-2 pr-2"><%= p.telefone %></td>
+            <td class="py-2 pr-2"><%= p.tipo.charAt(0).toUpperCase() + p.tipo.slice(1) %></td>
+            <td class="py-2 flex flex-wrap gap-2">
+              <a class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300" href="/pessoas?edit=<%= p.id %>">Editar</a>
+              <form method="post" action="/pessoas" onsubmit="return confirm('Confirma apagar esta pessoa?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="id" value="<%= p.id %>">
+                <button class="px-2 py-1 rounded bg-red-200 text-red-700 hover:bg-red-300" type="submit">Apagar</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
